@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prototipo UPM Arts - Gestión de Usuarios v5</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Configuración de Aspect Ratio para Folio Horizontal A4 */
+        .folio-horizontal {
+            width: 1123px; /* A4 width at 96dpi aprox */
+            height: 794px; /* A4 height at 96dpi aprox */
+            margin: 0 auto;
+            background-color: white;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+            position: relative;
+            display: none; /* Oculto por defecto */
+        }
+        
+        .folio-horizontal.active {
+            display: flex;
+        }
+
+        /* Colores UPM */
+        .bg-upm-blue { background-color: #165888; }
+        .text-upm-blue { color: #165888; }
+        .bg-upm-light { background-color: #0096D7; }
+        .border-upm-blue { border-color: #165888; }
+
+        /* Estilo para Sliders */
+        input[type=range] {
+            -webkit-appearance: none; 
+            width: 100%; 
+            background: transparent; 
+        }
+        
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #165888;
+            cursor: pointer;
+            margin-top: -8px; 
+            box-shadow: 0 0 2px rgba(0,0,0,0.5);
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #ddd;
+            border-radius: 2px;
+        }
+
+        /* Toggle Switch */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #68D391;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #68D391;
+        }
+
+        body {
+            background-color: #e5e5e5;
+            padding-top: 80px; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Control Bar */
+        .control-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: #333;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .btn-nav {
+            padding: 5px 12px;
+            background: #555;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 0.85rem;
+        }
+
+        .btn-nav:hover, .btn-nav.active-btn {
+            background: #0096D7;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Barra de Navegación del Prototipo -->
+    <div class="control-bar">
+        <div onclick="showScreen(1)" class="btn-nav active-btn" id="btn1">1. Login</div>
+        
+        <!-- Grupo Registro -->
+        <div class="flex gap-1 border-l border-r border-gray-600 px-2 items-center">
+            <span class="text-xs text-gray-400 mr-2">REGISTRO:</span>
+            <div onclick="showScreen(21)" class="btn-nav" id="btn21">2.1 Tipo</div>
+            <div onclick="showScreen(22)" class="btn-nav" id="btn22">2.2 Datos</div>
+            
+            <div class="flex flex-col gap-1 mx-1">
+                <div onclick="showScreen(23)" class="btn-nav text-xs py-1" id="btn23">2.3 A (Ext)</div>
+                <div onclick="showScreen(24)" class="btn-nav text-xs py-1" id="btn24">2.3 B (Est)</div>
+                <div onclick="showScreen(25)" class="btn-nav text-xs py-1" id="btn25">2.3 C (Per)</div>
+            </div>
+
+            <div onclick="showScreen(26)" class="btn-nav bg-gray-600" id="btn26">2.4 Pago</div>
+            <div onclick="showScreen(27)" class="btn-nav bg-gray-600" id="btn27">2.5 Intereses</div>
+            <div onclick="showScreen(28)" class="btn-nav bg-green-700 font-bold" id="btn28">2.6 Fin</div>
+        </div>
+
+        <!-- Perfil movido ANTES de Admin -->
+        <div onclick="showScreen(5)" class="btn-nav bg-blue-900" id="btn5">3. Perfil</div>
+
+        <div onclick="showScreen(3)" class="btn-nav" id="btn3">4. Admin</div>
+        <div onclick="showScreen(4)" class="btn-nav" id="btn4">5. Alta Inst.</div>
+    </div>
+
+    <!-- PANTALLA 1: LOGIN -->
+    <div id="screen1" class="folio-horizontal active flex-row">
+        <!-- Izquierda: Arte -->
+        <div class="w-1/2 bg-upm-blue flex flex-col justify-center items-center text-white relative overflow-hidden">
+            <div class="absolute inset-0 opacity-20 bg-[url('https://images.unsplash.com/photo-1507838153414-b4b713384ebd?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80')] bg-cover bg-center"></div>
+            <h1 class="text-6xl font-bold z-10 mb-4">UPM Arts</h1>
+            <p class="text-xl z-10 font-light">Gestión de Actividades Culturales</p>
+            <div class="mt-8 z-10 text-6xl">
+                <i class="fas fa-palette"></i>
+            </div>
+        </div>
+        <!-- Derecha: Formulario -->
+        <div class="w-1/2 flex flex-col justify-center items-center p-12 bg-white">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Logotipo_UPM.svg/1200px-Logotipo_UPM.svg.png" alt="Logo UPM" class="h-16 mb-8">
+            <div class="w-full max-w-md">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Bienvenido</h2>
+                <p class="text-gray-500 mb-8">Inicia sesión para acceder a talleres y eventos.</p>
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Correo Electrónico</label>
+                    <input type="email" placeholder="usuario@upm.es" class="w-full p-3 border border-gray-300 rounded focus:outline-none focus:border-upm-blue">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Contraseña</label>
+                    <input type="password" placeholder="••••••••••••" class="w-full p-3 border border-gray-300 rounded focus:outline-none focus:border-upm-blue">
+                </div>
+                
+                <button class="w-full bg-upm-blue text-white font-bold py-3 rounded hover:bg-blue-800 transition duration-300">
+                    ENTRAR
+                </button>
+                
+                <div class="mt-6 text-center">
+                    <p class="text-gray-600">¿No tienes cuenta? <a onclick="showScreen(21)" class="text-upm-light font-bold cursor-pointer">Regístrate aquí</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANTALLA 2.1: REGISTRO - SELECCIÓN TIPO -->
+    <div id="screen21" class="folio-horizontal flex-col">
+        <div class="w-full h-16 bg-upm-blue flex items-center justify-between px-8 shadow-md">
+            <div class="flex items-center">
+                <button onclick="showScreen(1)" class="text-white hover:text-gray-200 mr-4"><i class="fas fa-arrow-left"></i> Volver</button>
+                <h1 class="text-white text-xl font-bold">Paso 1: ¿Quién eres?</h1>
+            </div>
+            <div class="text-white text-sm opacity-80">Selección de Perfil</div>
+        </div>
+
+        <div class="flex-1 p-16 flex flex-col justify-center items-center bg-gray-50">
+            <h2 class="text-3xl text-gray-700 font-light mb-12">Elige tu tipo de cuenta para comenzar</h2>
+            
+            <div class="flex gap-8 w-full max-w-5xl justify-center">
+                <!-- Opción 1: Externo -->
+                <div onclick="showScreen(22)" class="w-1/3 bg-white p-8 rounded-xl shadow-md border-2 border-transparent hover:border-upm-light cursor-pointer transition transform hover:-translate-y-2 group">
+                    <div class="h-32 flex items-center justify-center text-6xl text-gray-300 group-hover:text-upm-light mb-6">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-center text-gray-800 mb-4">Participante Externo</h3>
+                    <p class="text-center text-gray-500 text-sm">Público general sin vinculación UPM.</p>
+                </div>
+                <!-- Opción 2: Estudiante -->
+                <div onclick="showScreen(22)" class="w-1/3 bg-white p-8 rounded-xl shadow-md border-2 border-transparent hover:border-upm-blue cursor-pointer transition transform hover:-translate-y-2 group relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-yellow-400 text-yellow-900 text-xs font-bold px-3 py-1 rounded-bl">Descuento Alumno</div>
+                    <div class="h-32 flex items-center justify-center text-6xl text-gray-300 group-hover:text-upm-blue mb-6">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-center text-gray-800 mb-4">Estudiante UPM</h3>
+                    <p class="text-center text-gray-500 text-sm">Grado, Máster o Doctorado.</p>
+                </div>
+                <!-- Opción 3: Personal -->
+                <div onclick="showScreen(22)" class="w-1/3 bg-white p-8 rounded-xl shadow-md border-2 border-transparent hover:border-indigo-600 cursor-pointer transition transform hover:-translate-y-2 group">
+                    <div class="h-32 flex items-center justify-center text-6xl text-gray-300 group-hover:text-indigo-600 mb-6">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-center text-gray-800 mb-4">Personal UPM</h3>
+                    <p class="text-center text-gray-500 text-sm">Docentes (PDI) o Administración (PAS).</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANTALLA 2.2: REGISTRO - DATOS COMUNES -->
+    <div id="screen22" class="folio-horizontal flex-col">
+        <div class="w-full h-16 bg-gray-700 flex items-center justify-between px-8 shadow-md">
+            <div class="flex items-center">
+                <button onclick="showScreen(21)" class="text-white hover:text-gray-200 mr-4"><i class="fas fa-arrow-left"></i> Atrás</button>
+                <h1 class="text-white text-xl font-bold">Paso 2: Datos de Acceso</h1>
+            </div>
+            <div class="text-white text-sm opacity-80">Información Común</div>
+        </div>
+        <div class="flex-1 p-10 flex justify-center items-center bg-gray-50">
+            <div class="bg-white p-10 rounded-lg shadow-lg border border-gray-200 w-2/3">
+                <h3 class="text-gray-700 text-2xl font-bold border-b pb-4 mb-8">Crea tu cuenta</h3>
+                <div class="grid grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-600 uppercase mb-2">Nick (Alias)</label>
+                        <input type="text" placeholder="Como te verán los demás" class="w-full p-3 border rounded bg-gray-50 focus:border-upm-blue outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-600 uppercase mb-2">DNI / NIE</label>
+                        <input type="text" placeholder="12345678X" class="w-full p-3 border rounded bg-gray-50 focus:border-upm-blue outline-none">
+                    </div>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-bold text-gray-600 uppercase mb-2">Email</label>
+                    <input type="email" placeholder="tucorreo@ejemplo.com" class="w-full p-3 border rounded bg-gray-50 focus:border-upm-blue outline-none">
+                </div>
+                <div class="mb-8">
+                    <label class="block text-sm font-bold text-gray-600 uppercase mb-2">Contraseña</label>
+                    <input type="password" placeholder="Mínimo 8 caracteres" class="w-full p-3 border rounded bg-gray-50 focus:border-upm-blue outline-none">
+                </div>
+                <div class="flex justify-between items-center">
+                    <p class="text-xs text-gray-400">Siguiente paso: Validación de perfil.</p>
+                    <div class="flex gap-2">
+                        <button onclick="showScreen(23)" class="bg-gray-200 text-gray-700 font-bold py-2 px-4 rounded hover:bg-gray-300 text-xs">(Simular: Soy Externo)</button>
+                        <button onclick="showScreen(24)" class="bg-gray-200 text-gray-700 font-bold py-2 px-4 rounded hover:bg-gray-300 text-xs">(Simular: Soy Alumno)</button>
+                        <button onclick="showScreen(25)" class="bg-gray-200 text-gray-700 font-bold py-2 px-4 rounded hover:bg-gray-300 text-xs">(Simular: Soy Personal)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANTALLA 2.3: ESPECÍFICOS EXTERNO -->
+    <div id="screen23" class="folio-horizontal flex-col">
+        <div class="w-full h-16 bg-gray-700 flex items-center justify-between px-8 shadow-md">
+            <div class="flex items-center">
+                <button onclick="showScreen(22)" class="text-white hover:text-gray-200 mr-4"><i class="fas fa-arrow-left"></i> Atrás</button>
+                <h1 class="text-white text-xl font-bold">Paso 3: Validación (Externo)</h1>
+            </div>
+        </div>
+        <div class="flex-1 p-10 flex justify-center items-center bg-gray-50">
+            <div class="bg-white p-10 rounded-lg shadow-lg border border-gray-200 w-1/2 text-center">
+                <div class="text-6xl text-gray-300 mb-6"><i class="fas fa-mobile-alt"></i></div>
+                <h3 class="text-gray-700 text-2xl font-bold mb-4">Contacto</h3>
+                <p class="text-gray-500 mb-8">Solo necesitamos un teléfono de contacto para avisarte de cambios en las actividades.</p>
+                <div class="mb-8 text-left">
+                    <label class="block text-sm font-bold text-gray-600 uppercase mb-2">Teléfono Móvil</label>
+                    <input type="tel" placeholder="+34 600 000 000" class="w-full p-3 border rounded bg-gray-50 text-lg">
+                </div>
+                <button onclick="showScreen(26)" class="w-full bg-gray-800 text-white font-bold py-3 rounded shadow hover:bg-black transition">Continuar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANTALLA 2.4: ESPECÍFICOS ESTUDIANTE -->
+    <div id="screen24" class="folio-horizontal flex-col">
+        <div class="w-full h-16 bg-upm-blue flex items-center justify-between px-8 shadow-md">
+            <div class="flex items-center">
+                <button onclick="showScreen(22)" class="text-white hover:text-gray-200 mr-4"><i class="fas fa-arrow-left"></i> Atrás</button>
+                <h1 class="text-white text-xl font-bold">Paso 3: Validación (Estudiante)</h1>
+            </div>
+        </div>
+        <div class="flex-1 p-10 flex justify-center items-center bg-blue-50">
+            <div class="bg-white p-10 rounded-lg shadow-lg border border-blue-200 w-1/2 text-center">
+                <div class="text-6xl text-blue-200 mb-6"><i class="fas fa-id-card"></i></div>
+                <h3 class="text-upm-blue text-2xl font-bold mb-4">Datos Académicos</h3>
+                <p class="text-gray-500 mb-8">Introduce tu matrícula para validar el descuento.</p>
+                <div class="mb-8 text-left">
+                    <label class="block text-sm font-bold text-gray-600 uppercase mb-2">Nº Matrícula / Expediente</label>
+                    <input type="text" placeholder="ej. ab12345" class="w-full p-3 border border-blue-300 rounded bg-blue-50 text-lg">
+                </div>
+                <button onclick="showScreen(26)" class="w-full bg-upm-blue text-white font-bold py-3 rounded shadow hover:bg-blue-800 transition">Validar y Continuar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANTALLA 2.5: ESPECÍFICOS PERSONAL -->
+    <div id="screen25" class="folio-horizontal flex-col">
+        <div class="w-full h-16 bg-indigo-700 flex items-center justify-between px-8 shadow-md">
+            <div class="flex items-center">
+                <button onclick="showScreen(22)" class="text-white hover:text-gray-200 mr-4"><i class="fas fa-arrow-left"></i> Atrás</button>
+                <h1 class="text-white text-xl font-bold">Paso 3: Validación (Personal)</h1>
+            </div>
+        </div>
+        <div class="flex-1 p-10 flex justify-center items-center bg-indigo-50">
+            <div class="bg-white p-10 rounded-lg shadow-lg border border-indigo-200 w-1/2 text-center">
+                <div class="text-6xl text-indigo-200 mb-6"><i class="fas fa-building"></i></div>
+                <h3 class="text-indigo-700 text-2xl font-bold mb-4">Datos Profesionales</h3>
+                <div class="mb-4 text-left">
+                    <label class="block text-sm font-bold text-gray-600 uppercase mb-2">Unidad / Departamento</label>
+                    <input type="text" class="w-full p-3 border rounded bg-indigo-50">
+                </div>
+                <div class="mb-4 text-left">
+                    <label class="block text-sm font-bold text-gray-600 uppercase mb-2">Nº Registro Personal</label>
+                    <input type="text" class="w-full p-3 border rounded bg-indigo-50">
+                </div>
+                <div class="mb-8 text-left">
+                    <label class="block text-sm font-bold text-gray-600 uppercase mb-2">Fecha de Inicio en UPM</label>
+                    <input type="date" class="w-full p-3 border rounded bg-indigo-50 text-gray-700">
+                </div>
+                <button onclick="showScreen(26)" class="w-full bg-indigo-700 text-white font-bold py-3 rounded shadow hover:bg-indigo-900 transition">Continuar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANTALLA 2.6: PAGO (COMÚN) -->
+    <div id="screen26" class="folio-horizontal flex-col">
+        <div class="w-full h-16 bg-gray-800 flex items-center justify-between px-8 shadow-md">
+            <div class="flex items-center">
+                <button onclick="showScreen(22)" class="text-white hover:text-gray-200 mr-4"><i class="fas fa-arrow-left"></i> Atrás</button>
+                <h1 class="text-white text-xl font-bold">Paso 4: Método de Pago</h1>
+            </div>
+        </div>
+        <div class="flex-1 p-10 flex justify-center items-center bg-gray-100">
+            <div class="bg-white p-10 rounded-lg shadow-lg border border-gray-300 w-2/3 max-w-2xl">
+                <h3 class="text-gray-800 text-2xl font-bold border-b pb-4 mb-6">Datos Bancarios</h3>
+                <p class="text-gray-500 mb-8">Necesario para actividades de pago. Puedes saltar este paso.</p>
+                <div class="mb-6">
+                    <label class="block text-sm font-bold text-gray-600 uppercase mb-2">Número de Tarjeta</label>
+                    <div class="relative">
+                        <i class="far fa-credit-card absolute left-3 top-3.5 text-gray-400 text-lg"></i>
+                        <input type="text" placeholder="0000 0000 0000 0000" class="w-full p-3 pl-10 border rounded font-mono text-lg tracking-wider">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-4 mt-8">
+                    <button onclick="showScreen(27)" class="text-gray-500 text-sm underline hover:text-gray-800 px-4">Saltar por ahora</button>
+                    <button onclick="showScreen(27)" class="bg-green-600 text-white font-bold py-3 px-8 rounded shadow hover:bg-green-700 transition">Guardar y Continuar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANTALLA 2.7: INTERESES -->
+    <div id="screen27" class="folio-horizontal flex-col">
+        <div class="w-full h-16 bg-pink-700 flex items-center justify-between px-8 shadow-md">
+            <div class="flex items-center">
+                <button onclick="showScreen(26)" class="text-white hover:text-gray-200 mr-4"><i class="fas fa-arrow-left"></i> Atrás</button>
+                <h1 class="text-white text-xl font-bold">Paso 5: Perfil Artístico</h1>
+            </div>
+            <div class="text-white text-sm opacity-80">Finalizar</div>
+        </div>
+        <div class="flex-1 p-10 flex flex-col items-center bg-pink-50">
+            <h2 class="text-3xl font-light text-pink-900 mb-2">¿Qué te interesa?</h2>
+            <p class="text-pink-700 mb-10">Activa las áreas que te gusten y valora tu experiencia.</p>
+            <div class="w-full max-w-3xl space-y-6">
+                <!-- Card Música -->
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-pink-100 flex flex-col gap-4">
+                    <div class="flex justify-between items-center border-b pb-2">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center"><i class="fas fa-music"></i></div>
+                            <h3 class="font-bold text-lg text-gray-700">Música</h3>
+                        </div>
+                        <div class="flex items-center">
+                           <label class="flex items-center cursor-pointer">
+                                <div class="mr-3 text-gray-700 font-medium text-sm">Me interesa</div>
+                                <div class="relative">
+                                    <input type="checkbox" checked class="sr-only toggle-checkbox" onchange="document.getElementById('sliderMusic').classList.toggle('hidden')">
+                                    <div class="w-10 h-4 bg-gray-400 rounded-full shadow-inner"></div>
+                                    <div class="dot absolute w-6 h-6 bg-white rounded-full shadow -left-1 -top-1 transition toggle-label"></div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    <div id="sliderMusic" class="px-2 pb-2">
+                        <div class="flex justify-between mb-1 text-sm text-blue-600 font-bold"><span id="valMusic">Nivel: 5/10</span></div>
+                        <input type="range" min="1" max="10" value="5" class="w-full" oninput="document.getElementById('valMusic').innerText = 'Nivel: ' + this.value + '/10'">
+                    </div>
+                </div>
+                <!-- Card Pintura -->
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-pink-100 flex flex-col gap-4">
+                    <div class="flex justify-between items-center border-b pb-2">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-yellow-100 text-yellow-600 rounded-full flex items-center justify-center"><i class="fas fa-paint-brush"></i></div>
+                            <h3 class="font-bold text-lg text-gray-700">Pintura</h3>
+                        </div>
+                        <div class="flex items-center">
+                           <label class="flex items-center cursor-pointer">
+                                <div class="mr-3 text-gray-700 font-medium text-sm">Me interesa</div>
+                                <div class="relative">
+                                    <input type="checkbox" class="sr-only toggle-checkbox" onchange="document.getElementById('sliderPaint').classList.toggle('hidden')">
+                                    <div class="w-10 h-4 bg-gray-400 rounded-full shadow-inner"></div>
+                                    <div class="dot absolute w-6 h-6 bg-white rounded-full shadow -left-1 -top-1 transition toggle-label"></div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    <div id="sliderPaint" class="px-2 pb-2 hidden">
+                        <div class="flex justify-between mb-1 text-sm text-yellow-600 font-bold"><span id="valPaint">Nivel: 1/10</span></div>
+                        <input type="range" min="1" max="10" value="1" class="w-full" oninput="document.getElementById('valPaint').innerText = 'Nivel: ' + this.value + '/10'">
+                    </div>
+                </div>
+                <!-- Card Teatro -->
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-pink-100 flex flex-col gap-4">
+                    <div class="flex justify-between items-center border-b pb-2">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-red-100 text-red-600 rounded-full flex items-center justify-center"><i class="fas fa-theater-masks"></i></div>
+                            <h3 class="font-bold text-lg text-gray-700">Teatro</h3>
+                        </div>
+                        <div class="flex items-center">
+                           <label class="flex items-center cursor-pointer">
+                                <div class="mr-3 text-gray-700 font-medium text-sm">Me interesa</div>
+                                <div class="relative">
+                                    <input type="checkbox" checked class="sr-only toggle-checkbox" onchange="document.getElementById('sliderTheater').classList.toggle('hidden')">
+                                    <div class="w-10 h-4 bg-gray-400 rounded-full shadow-inner"></div>
+                                    <div class="dot absolute w-6 h-6 bg-white rounded-full shadow -left-1 -top-1 transition toggle-label"></div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    <div id="sliderTheater" class="px-2 pb-2">
+                        <div class="flex justify-between mb-1 text-sm text-red-600 font-bold"><span id="valTheater">Nivel: 8/10</span></div>
+                        <input type="range" min="1" max="10" value="8" class="w-full" oninput="document.getElementById('valTheater').innerText = 'Nivel: ' + this.value + '/10'">
+                    </div>
+                </div>
+            </div>
+            <!-- Botón lleva a pantalla 2.8 (Confirmación) -->
+            <button onclick="showScreen(28)" class="mt-8 bg-upm-blue text-white text-lg font-bold py-3 px-16 rounded-full shadow-lg hover:bg-blue-900 transform transition hover:scale-105">
+                CREAR CUENTA
+            </button>
+        </div>
+    </div>
+
+    <!-- NUEVA PANTALLA 2.8: CONFIRMACIÓN REGISTRO -->
+    <div id="screen28" class="folio-horizontal flex-col items-center justify-center bg-green-50">
+        <div class="bg-white p-12 rounded-2xl shadow-xl flex flex-col items-center max-w-lg text-center border-t-8 border-green-500">
+            <div class="w-24 h-24 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-5xl mb-6 shadow-inner">
+                <i class="fas fa-check"></i>
+            </div>
+            
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">¡Bienvenido a UPM Arts!</h2>
+            <p class="text-xl text-gray-600 mb-6">Tu registro se ha completado correctamente.</p>
+            
+            <div class="bg-gray-50 p-4 rounded w-full mb-8 text-sm text-gray-500">
+                <p>Hemos enviado un correo de confirmación a tu dirección para verificar tu cuenta.</p>
+            </div>
+            
+            <button onclick="showScreen(5)" class="w-full bg-upm-blue text-white font-bold py-4 rounded-lg shadow-lg hover:bg-blue-800 transition transform hover:-translate-y-1">
+                ACCEDER A MI PERFIL
+            </button>
+            <button onclick="showScreen(1)" class="mt-4 text-gray-400 text-sm hover:text-gray-600 underline">Volver al inicio</button>
+        </div>
+    </div>
+
+    <!-- PANTALLA 5: PERFIL USUARIO (Movido aquí en orden lógico) -->
+    <div id="screen5" class="folio-horizontal flex-row bg-white">
+        <!-- Sidebar Perfil -->
+        <div class="w-1/3 border-r border-gray-200 p-10 flex flex-col items-center">
+            <div class="relative mb-6">
+                <img src="https://ui-avatars.com/api/?name=Carlos+Estudiante&background=0D8ABC&color=fff&size=200" class="rounded-full w-40 h-40 shadow-lg">
+                <button class="absolute bottom-0 right-0 bg-gray-800 text-white p-2 rounded-full hover:bg-black"><i class="fas fa-camera"></i></button>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-800">Carlos Estudiante</h2>
+            <p class="text-gray-500 mb-6">@carlos_upm</p>
+            <div class="w-full">
+                <h3 class="font-bold text-gray-700 uppercase text-xs mb-3">Mis Intereses</h3>
+                <div class="flex flex-wrap gap-2">
+                    <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">Teatro</span>
+                    <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">Fotografía</span>
+                    <span class="bg-gray-100 text-gray-800 px-3 py-1 rounded-full text-sm">Guitarra</span>
+                </div>
+            </div>
+        </div>
+        <!-- Main Content Perfil -->
+        <div class="w-2/3 p-10 overflow-y-auto">
+            <div class="flex justify-between items-center mb-8 border-b pb-4">
+                <h1 class="text-3xl font-light text-upm-blue">Mi Perfil</h1>
+                <button onclick="showScreen(1)" class="text-gray-500 hover:text-gray-800"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</button>
+            </div>
+            <div class="grid grid-cols-2 gap-6 mb-8">
+                <div class="p-4 border rounded-lg bg-gray-50">
+                    <p class="text-xs text-gray-500 uppercase">Vinculación</p>
+                    <p class="font-bold text-lg">Alumno UPM</p>
+                    <p class="text-sm text-green-600">Descuento aplicado: 25%</p>
+                </div>
+                <div class="p-4 border rounded-lg bg-gray-50">
+                    <p class="text-xs text-gray-500 uppercase">Método de Pago</p>
+                    <p class="font-bold text-lg">VISA **** 4242</p>
+                    <button class="text-xs text-blue-600 hover:underline">Cambiar tarjeta</button>
+                </div>
+            </div>
+            <h3 class="font-bold text-gray-800 mb-4">Actividades Recientes</h3>
+            <div class="space-y-4 mb-10">
+                <div class="flex items-center p-4 bg-white border rounded shadow-sm hover:shadow-md transition">
+                    <div class="w-12 h-12 bg-yellow-100 text-yellow-600 rounded flex items-center justify-center mr-4 text-xl"><i class="fas fa-theater-masks"></i></div>
+                    <div class="flex-1">
+                        <h4 class="font-bold">Taller de Improvisación</h4>
+                        <p class="text-sm text-gray-500">Jueves 18:00 - Sala B</p>
+                    </div>
+                    <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">Inscrito</span>
+                </div>
+                <div class="flex items-center p-4 bg-white border rounded shadow-sm opacity-60">
+                    <div class="w-12 h-12 bg-gray-200 text-gray-500 rounded flex items-center justify-center mr-4 text-xl"><i class="fas fa-camera"></i></div>
+                    <div class="flex-1">
+                        <h4 class="font-bold">Concurso Fotografía 2025</h4>
+                        <p class="text-sm text-gray-500">Finalizado</p>
+                    </div>
+                    <span class="bg-gray-200 text-gray-800 text-xs px-2 py-1 rounded">Participado</span>
+                </div>
+            </div>
+            <div class="border-t pt-8">
+                <h3 class="font-bold text-red-600 mb-2">Zona de Peligro</h3>
+                <p class="text-sm text-gray-600 mb-4">Si te das de baja, perderás tu historial y reservas activas. Esta acción no se puede deshacer inmediatamente.</p>
+                <button class="border border-red-500 text-red-600 px-4 py-2 rounded hover:bg-red-50 text-sm font-bold">SOLICITAR BAJA DEL SERVICIO</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANTALLA 3: PANEL ADMIN -->
+    <div id="screen3" class="folio-horizontal flex-row">
+        <!-- Sidebar -->
+        <div class="w-64 bg-gray-800 text-white flex flex-col">
+            <div class="h-16 flex items-center justify-center border-b border-gray-700 font-bold text-xl">
+                UPM Arts <span class="text-xs ml-1 text-yellow-500">ADMIN</span>
+            </div>
+            <nav class="flex-1 py-6">
+                <a href="#" class="block px-6 py-3 text-gray-400 hover:bg-gray-700 hover:text-white"><i class="fas fa-chart-pie w-6"></i> Dashboard</a>
+                <a href="#" class="block px-6 py-3 bg-upm-blue text-white border-l-4 border-upm-light"><i class="fas fa-users w-6"></i> Usuarios</a>
+                <a href="#" class="block px-6 py-3 text-gray-400 hover:bg-gray-700 hover:text-white"><i class="fas fa-calendar-alt w-6"></i> Actividades</a>
+                <a href="#" class="block px-6 py-3 text-gray-400 hover:bg-gray-700 hover:text-white"><i class="fas fa-map-marker-alt w-6"></i> Espacios</a>
+                <a href="#" class="block px-6 py-3 text-gray-400 hover:bg-gray-700 hover:text-white"><i class="fas fa-euro-sign w-6"></i> Finanzas</a>
+            </nav>
+            <div class="p-4 border-t border-gray-700 text-sm text-gray-500">
+                v1.0.2 System
+            </div>
+        </div>
+        <!-- Contenido Principal -->
+        <div class="flex-1 bg-gray-100 flex flex-col">
+            <div class="h-16 bg-white shadow-sm flex justify-between items-center px-8">
+                <h2 class="text-xl font-bold text-gray-700">Gestión de Usuarios</h2>
+                <div class="flex items-center gap-4">
+                    <span class="bg-red-100 text-red-600 px-3 py-1 rounded-full text-xs font-bold">2 Bajas Pendientes</span>
+                    <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                </div>
+            </div>
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <div class="flex gap-2">
+                        <input type="text" placeholder="Buscar por nick, email..." class="border rounded px-4 py-2 w-64">
+                        <select class="border rounded px-4 py-2 text-gray-600">
+                            <option>Todos los Roles</option>
+                            <option>Participantes</option>
+                            <option>Instructores</option>
+                        </select>
+                    </div>
+                    <button onclick="showScreen(4)" class="bg-upm-blue text-white px-4 py-2 rounded hover:bg-blue-800 shadow"><i class="fas fa-plus mr-2"></i> Nuevo Instructor</button>
+                </div>
+                <div class="bg-white rounded-lg shadow overflow-hidden">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
+                            <tr>
+                                <th class="px-6 py-3">Usuario</th>
+                                <th class="px-6 py-3">Rol</th>
+                                <th class="px-6 py-3">Email</th>
+                                <th class="px-6 py-3">Estado</th>
+                                <th class="px-6 py-3 text-right">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            <!-- Fila 1 -->
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-6 py-4 flex items-center">
+                                    <div class="w-8 h-8 rounded-full bg-blue-200 text-blue-800 flex items-center justify-center font-bold mr-3">J</div>
+                                    <div><div class="font-bold text-gray-700">juan_violin</div><div class="text-xs text-gray-500">Juan Pérez</div></div>
+                                </td>
+                                <td class="px-6 py-4"><span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs">Participante</span></td>
+                                <td class="px-6 py-4 text-sm text-gray-600">juan.perez@alumnos.upm.es</td>
+                                <td class="px-6 py-4"><span class="w-2 h-2 rounded-full bg-green-500 inline-block mr-1"></span> Activo</td>
+                                <td class="px-6 py-4 text-right">
+                                    <button class="text-gray-400 hover:text-upm-blue mx-1"><i class="fas fa-edit"></i></button>
+                                    <button class="text-gray-400 hover:text-red-500 mx-1"><i class="fas fa-ban"></i></button>
+                                </td>
+                            </tr>
+                            <!-- Fila 2 -->
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-6 py-4 flex items-center">
+                                    <div class="w-8 h-8 rounded-full bg-purple-200 text-purple-800 flex items-center justify-center font-bold mr-3">M</div>
+                                    <div><div class="font-bold text-gray-700">maestra_pintura</div><div class="text-xs text-gray-500">María López</div></div>
+                                </td>
+                                <td class="px-6 py-4"><span class="px-2 py-1 bg-purple-100 text-purple-800 rounded-full text-xs font-bold">Instructor</span></td>
+                                <td class="px-6 py-4 text-sm text-gray-600">m.lopez@externos.com</td>
+                                <td class="px-6 py-4"><span class="w-2 h-2 rounded-full bg-green-500 inline-block mr-1"></span> Activo</td>
+                                <td class="px-6 py-4 text-right">
+                                    <button class="text-gray-400 hover:text-upm-blue mx-1"><i class="fas fa-edit"></i></button>
+                                    <button class="text-gray-400 hover:text-red-500 mx-1"><i class="fas fa-ban"></i></button>
+                                </td>
+                            </tr>
+                             <!-- Fila 3 -->
+                             <tr class="bg-red-50">
+                                <td class="px-6 py-4 flex items-center">
+                                    <div class="w-8 h-8 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center font-bold mr-3">A</div>
+                                    <div><div class="font-bold text-gray-700">ana_danza</div><div class="text-xs text-gray-500">Ana Garcia</div></div>
+                                </td>
+                                <td class="px-6 py-4"><span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs">Participante</span></td>
+                                <td class="px-6 py-4 text-sm text-gray-600">ana.g@gmail.com</td>
+                                <td class="px-6 py-4"><span class="px-2 py-1 bg-red-200 text-red-800 rounded text-xs">Baja Solicitada</span></td>
+                                <td class="px-6 py-4 text-right">
+                                    <button class="bg-red-600 text-white px-3 py-1 rounded text-xs hover:bg-red-700">Confirmar Baja</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANTALLA 4: ALTA INSTRUCTOR -->
+    <div id="screen4" class="folio-horizontal active flex items-center justify-center bg-gray-800 bg-opacity-90">
+        <!-- Modal -->
+        <div class="bg-white w-[800px] rounded-lg shadow-2xl overflow-hidden flex flex-col">
+            <div class="bg-upm-blue p-6 flex justify-between items-center text-white">
+                <div><h2 class="text-2xl font-bold">Alta de Nuevo Instructor</h2><p class="text-blue-200 text-sm">Acceso administrativo</p></div>
+                <button onclick="showScreen(3)" class="text-white hover:text-gray-300 text-2xl">&times;</button>
+            </div>
+            <div class="p-8 flex gap-8">
+                <div class="w-1/2 space-y-4">
+                    <h3 class="font-bold text-gray-700 border-b pb-2">Datos de Cuenta</h3>
+                    <div><label class="block text-sm font-medium text-gray-700">Nick / Usuario</label><input type="text" placeholder="ej. prof_teatro" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"></div>
+                    <div><label class="block text-sm font-medium text-gray-700">Email Contacto</label><input type="email" placeholder="email@dominio.com" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"></div>
+                    <div><label class="block text-sm font-medium text-gray-700">Contraseña Temporal</label><input type="text" value="Cambiar123!" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 bg-yellow-50"></div>
+                </div>
+                <div class="w-1/2 space-y-4">
+                    <h3 class="font-bold text-gray-700 border-b pb-2">Datos Fiscales y Pago</h3>
+                    <div><label class="block text-sm font-medium text-gray-700">Nombre Completo / Razón Social</label><input type="text" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"></div>
+                    <div><label class="block text-sm font-medium text-gray-700">DNI / CIF</label><input type="text" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"></div>
+                    <div><label class="block text-sm font-medium text-gray-700">IBAN (Pagos)</label><div class="flex"><span class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 text-sm">ES</span><input type="text" class="mt-0 block w-full border border-gray-300 rounded-r-md shadow-sm p-2" placeholder="0000 0000 00 0000000000"></div><p class="text-xs text-gray-500 mt-1">Necesario para abonar honorarios.</p></div>
+                </div>
+            </div>
+            <div class="bg-gray-50 p-6 flex justify-end gap-4 border-t">
+                <button onclick="showScreen(3)" class="px-4 py-2 text-gray-700 hover:bg-gray-200 rounded">Cancelar</button>
+                <button onclick="showScreen(3)" class="px-6 py-2 bg-upm-light text-white font-bold rounded shadow hover:bg-blue-600">Crear Instructor</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showScreen(screenNum) {
+            // Ocultar todas
+            document.querySelectorAll('.folio-horizontal').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.btn-nav').forEach(el => el.classList.remove('active-btn'));
+            
+            // Mostrar seleccionada
+            document.getElementById('screen' + screenNum).classList.add('active');
+            
+            // Manejar la activación del botón superior
+            // Si el ID del botón existe directamente (casos normales)
+            let btn = document.getElementById('btn' + screenNum);
+            if(btn) {
+                btn.classList.add('active-btn');
+            }
+        }
+
+        // Iniciar en pantalla 1
+        showScreen(1);
+    </script>
+</body>
+</html>
