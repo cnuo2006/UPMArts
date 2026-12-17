@@ -30,21 +30,59 @@ The design diagram (`Entrega 2/Modelado/Diagramas/Diseño/`) covers the whole sy
 Java 8, Maven, JUnit 4, jBCrypt and UML (StarUML).
 
 ## Getting started
-The code is in `Entrega 2/UPMArts`. It requires the `externals-2.0.jar` authentication library in that folder.
+These steps are for Windows and PowerShell.
 
-```bash
-cd "Entrega 2/UPMArts"
-mvn compile exec:java -Dexec.mainClass=es.upm.fis202526.App
+### 1. Install the JDK
+```powershell
+winget install EclipseAdoptium.Temurin.17.JDK
 ```
 
-Run the tests:
+Close PowerShell, open it again and check it:
 
-```bash
+```powershell
+java -version
+```
+
+### 2. Install Maven
+Maven is the tool that downloads the dependencies, compiles the project and runs the tests.
+
+1. Download the **Binary zip archive** from [maven.apache.org/download.cgi](https://maven.apache.org/download.cgi).
+2. Extract it to `C:\maven`. You should get a folder such as `C:\maven\apache-maven-X.Y.Z`.
+3. Search Windows for **Edit the system environment variables** and click **Environment Variables**.
+4. Under **User variables**, select `Path`, click **Edit** > **New** and add `C:\maven\apache-maven-X.Y.Z\bin` (use your version number).
+5. Accept all the windows, open a new PowerShell and check it:
+
+   ```powershell
+   mvn -version
+   ```
+
+### 3. Run the application
+Clone the repository and go to the folder that contains `pom.xml`:
+
+```powershell
+git clone https://github.com/YOUR_USER/YOUR_REPO.git
+cd "YOUR_REPO/Entrega 2/UPMArts"
+```
+
+Compile and run (the first time needs an internet connection to download dependencies):
+
+```powershell
+mvn compile exec:java "-Dexec.mainClass=es.upm.fis202526.App"
+```
+
+The UPM authentication library (`externals-2.0.jar`) is already in that folder.
+
+Default administrator account: `admin@upmarts.com` / `Admin1234567`.
+
+### 4. Run the tests
+From the same folder:
+
+```powershell
 mvn test
 ```
 
-The user interface is in Spanish.
-
+### Alternative: IntelliJ IDEA
+Open `Entrega 2/UPMArts/pom.xml` as a project, select a JDK in **File > Project Structure**, and run `App.java`. There is no need to install Maven separately.
 ## Project structure
 | Folder | Contents |
 |---|---|
